@@ -18,6 +18,8 @@ A changed row describes the shelf on the scan day: the regular price seen (or th
 if only a promo price was shown), the promotion seen, or none (an older promotion is
 cleared), and `price_date` set to that day. An offer confirming the current prices only
 moves `price_date`. Money is written with exactly 2 decimals, as in the rest of the CSV.
+A row whose applied offer was read on its own page, at least `VERIFY_MIN_CONFIDENCE` sure,
+becomes `verified=yes` (whatever `--min-confidence` is); nothing sets it back to `no`.
 """
 
 import csv
@@ -38,6 +40,8 @@ CENT = Decimal("0.01")
 MAX_REGULAR_CHANGE = Decimal("0.5")
 # A product page answering these is gone: the row's source_url needs a new link.
 DEAD_STATUSES = frozenset({404, 410})
+# An offer read on the row's own page at least this sure verifies the row (verified=yes).
+VERIFY_MIN_CONFIDENCE = 0.85
 
 ReviewKind = Literal[
     "not_in_catalog", "page_mismatch", "unknown_product", "low_confidence", "rejected", "conflict"
@@ -94,6 +98,9 @@ class RowUpdate:
     old: PriceState
     new: PriceState
     promo_source: str | None = None  # where the promotion was seen, if not on `source`
+    # Sets verified=yes: `source` is the row's own page (source_url), read at least
+    # VERIFY_MIN_CONFIDENCE sure, and the row wasn't verified yet.
+    verifies: bool = False
 
     @property
     def change(self) -> str:
@@ -256,6 +263,9 @@ def merge(
         old,
         new,
         promo_source=promo.source if promo else None,
+        verifies=bool(own)
+        and best.offer.confidence >= VERIFY_MIN_CONFIDENCE
+        and row["verified"] != "yes",
     )
     applied = f"{best.source} ({best.offer.confidence:.2f})"
     if promo is not None:
@@ -325,7 +335,10 @@ def plan_updates(
 def apply_updates(
     rows: Sequence[dict[str, str]], updates: Iterable[RowUpdate]
 ) -> list[dict[str, str]]:
-    new = {u.product_id: asdict(u.new) for u in updates}
+    new = {
+        u.product_id: {**asdict(u.new), **({"verified": "yes"} if u.verifies else {})}
+        for u in updates
+    }
     return [{**row, **new[row["id"]]} if row["id"] in new else row for row in rows]
 
 

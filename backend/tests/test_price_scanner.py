@@ -38,7 +38,7 @@ from scripts.price_scanner.updater import (
     write_review,
     write_rows,
 )
-from tests.conftest import FROZEN_CATALOG_AT, FakeOpenAI
+from tests.conftest import FROZEN_CATALOG_AT, FROZEN_CONCEPTS_AT, FakeOpenAI
 
 TODAY = date(2026, 11, 10)
 ROWS = read_rows(FROZEN_CATALOG_AT)  # every row has price_date 2026-10-15, no promotion
@@ -150,6 +150,66 @@ def test_a_shelf_without_a_promotion_ends_the_old_one() -> None:
 
     assert update.new == PriceState("1.32", "", "", "2026-11-10")
     assert update.change == "promo ended"
+
+
+# --- updater: verified ---------------------------------------------------------------------
+
+
+def milk_row(rows: list[dict[str, str]]) -> dict[str, str]:
+    return next(row for row in rows if row["id"] == MILK)
+
+
+@pytest.mark.parametrize(("regular", "confidence"), [("1.39", 0.95), ("1.32", 0.85)])
+def test_an_offer_read_on_the_products_own_page_verifies_the_row(
+    regular: str, confidence: float
+) -> None:
+    assert milk_row(ROWS)["verified"] == "no"
+
+    [update] = plan(offer(regular=regular, confidence=confidence)).updates
+
+    assert (update.source, update.verifies) == (MILK_PAGE, True)
+    milk = milk_row(apply_updates(ROWS, [update]))
+    assert (milk["price_eur"], milk["price_date"], milk["verified"]) == (
+        regular,
+        "2026-11-10",
+        "yes",
+    )
+
+
+@pytest.mark.parametrize(
+    ("offers", "min_confidence"),
+    [
+        pytest.param([seen(offer(regular="1.32"), source=OFFERS_PAGE)], 0.85, id="offers page"),
+        pytest.param([seen(offer(regular="1.32"), source="flyer.pdf#page=1")], 0.85, id="flyer"),
+        pytest.param([seen(offer(regular="1.32", confidence=0.84))], 0.5, id="below 0.85"),
+        pytest.param(
+            [
+                seen(offer(None, regular="1.49"), source=MILK_PAGE),  # page_mismatch
+                seen(offer(regular="1.32"), source=OFFERS_PAGE),
+            ],
+            0.85,
+            id="page mismatch",
+        ),
+    ],
+)
+def test_offers_from_other_pages_or_below_085_update_the_row_without_verifying_it(
+    offers: list[ScannedOffer], min_confidence: float
+) -> None:
+    result = plan_updates(ROWS, offers, min_confidence=min_confidence, today=TODAY)
+
+    [update] = result.updates
+    assert not update.verifies
+    milk = milk_row(apply_updates(ROWS, result.updates))
+    assert (milk["price_date"], milk["verified"]) == ("2026-11-10", "no")
+
+
+def test_a_verified_row_stays_verified_after_an_update_from_another_page() -> None:
+    rows = with_row(MILK, verified="yes")
+    result = plan_updates(
+        rows, [seen(offer(regular="1.39"), source=OFFERS_PAGE)], min_confidence=0.85, today=TODAY
+    )
+
+    assert milk_row(apply_updates(rows, result.updates))["verified"] == "yes"
 
 
 # --- updater: what goes to review ----------------------------------------------------------
@@ -419,13 +479,15 @@ def test_applying_rewrites_only_the_changed_rows_and_rebuilds_the_catalog(
         offer(GOUDA, regular="4.19"),
     )
 
-    build_report = save_catalog(apply_updates(ROWS, result.updates), source, output)
+    build_report = save_catalog(
+        apply_updates(ROWS, result.updates), source, output, FROZEN_CONCEPTS_AT
+    )
 
     before = FROZEN_CATALOG_AT.read_bytes().split(b"\r\n")
     after = source.read_bytes().split(b"\r\n")
     changed = [new.decode() for old, new in zip(before, after, strict=True) if old != new]
     assert [line.split(",")[0] for line in changed] == [MILK, GOUDA]
-    assert ",1.32,0.99,2026-11-14," in changed[0] and changed[0].endswith(",2026-11-10,no")
+    assert ",1.32,0.99,2026-11-14," in changed[0] and changed[0].endswith(",2026-11-10,yes")
     assert ",4.19,,," in changed[1]
     products = {p["id"]: p for p in json.loads(output.read_text(encoding="utf-8"))["products"]}
     milk = products[MILK]
@@ -446,7 +508,7 @@ def test_a_failing_build_writes_nothing(tmp_path: Path) -> None:
     broken = with_row(MILK, promo_price_eur="0.99")  # no promo_valid_until
 
     with pytest.raises(BuildError, match=r"catalog_at\.csv:2 \(at-hofer-whole-milk-1l\)"):
-        save_catalog(broken, source, output)
+        save_catalog(broken, source, output, FROZEN_CONCEPTS_AT)
 
     assert source.read_bytes() == FROZEN_CATALOG_AT.read_bytes()
     assert not output.exists()
@@ -780,6 +842,8 @@ def path_args(paths: dict[str, Path]) -> list[str]:
         str(paths["review"]),
         "--runs-dir",
         str(paths["runs"]),
+        "--concepts",
+        str(FROZEN_CONCEPTS_AT),
     ]
 
 
@@ -823,6 +887,25 @@ def test_last_run_apply_writes_what_the_dry_run_showed_without_calling_openai(
     catalog = json.loads(paths["output"].read_text(encoding="utf-8"))
     assert catalog["version"] == "at-2026-11-10"
     assert "Updated 1 row(s)" in capsys.readouterr().out
+
+
+def test_last_run_apply_verifies_the_rows_read_on_their_own_page(
+    paths: dict[str, Path], capsys: pytest.CaptureFixture[str]
+) -> None:
+    paths["runs"].mkdir()
+    own_page = seen(offer(regular="1.32"))
+    offers_page = seen(offer(GOUDA, regular="3.99"), source=OFFERS_PAGE)
+    log = ScanLog(scanned_on=TODAY, offers=[own_page, offers_page])
+    (paths["runs"] / "last_offers.json").write_text(log.model_dump_json(), encoding="utf-8")
+
+    assert cli.main(["--last-run", *path_args(paths)]) == 0
+    assert "Verified on their own product page: 1 (verified -> yes)" in capsys.readouterr().out
+
+    assert cli.main(["--last-run", "--apply", *path_args(paths)]) == 0
+    rows = {row["id"]: row for row in read_rows(paths["source"])}
+    assert (rows[MILK]["verified"], rows[MILK]["price_date"]) == ("yes", "2026-11-10")
+    assert (rows[GOUDA]["verified"], rows[GOUDA]["price_date"]) == ("no", "2026-11-10")
+    assert "Unverified rows: 80" in capsys.readouterr().out
 
 
 def test_dead_product_urls_are_printed_and_kept_in_the_review_after_last_run(
