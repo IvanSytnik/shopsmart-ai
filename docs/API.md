@@ -57,12 +57,13 @@ Errors are JSON `{"detail": "<generic text>", "code": "<machine code>"}`; client
 | `422` | `not_enough_products` | `Not enough products for these stores and diets` | fewer than 12 food candidates |
 | `429` | `rate_limited` | `Too many requests, please try again later` | over `RATE_LIMIT` for this client IP |
 | `502` | `generation_failed` | `Failed to generate plan` | model output still unusable after the repair retry |
-| `503` | `ai_unavailable` | `AI service unavailable` | OpenAI API error |
+| `503` | `ai_unavailable` | `AI service unavailable` | OpenAI API error that may pass: rate limit, server or connection error |
+| `503` | `generation_unavailable` | `Generation temporarily unavailable` | OpenAI refused for a reason only the operator can fix (no credits left, key rejected), or generation is paused after one (`GENERATION_BREAKER_SECONDS`, default 600). Has `Retry-After` while paused. No OpenAI call and no daily-cap slot while paused |
 | `503` | `daily_limit` | `Daily limit reached, try tomorrow` | `DAILY_GENERATE_CAP` reached for the current UTC day |
 | `504` | `ai_timeout` | `AI service timed out` | OpenAI request timed out, or `REQUEST_DEADLINE_S` passed (the repair retry is skipped when less than `REPAIR_MIN_REMAINING_S` is left; an over-budget plan is then trimmed instead) |
 | `500` | `generation_failed` | `Failed to generate plan` | anything else |
 
-The `422 unknown_store` / `not_enough_products` checks run before the daily cap, so they don't use it up.
+The `422 unknown_store` / `not_enough_products` checks run before the daily cap, so they don't use it up. A call that fails upstream (OpenAI error, timeout, deadline passed during a call) gives its daily-cap slot back; an unusable reply keeps it.
 
 ## Response
 
@@ -267,7 +268,7 @@ Money is a number rounded to cents. Errors use the same format as `/generate`: `
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | GET | `/` | API information |
-| GET | `/health` | Health check: `{"status": "healthy", "catalog_version": "..."}` |
+| GET | `/health` | Health check: `{"status": "healthy", "catalog_version": "...", "generation": "available"}`; `generation` is `unavailable` while generation is paused (see `generation_unavailable`) |
 | GET | `/api/catalog/meta` | Stores per country, diet tags, categories, price date |
 | GET | `/api/catalog/concepts` | Concepts per country for the compare form |
 | POST | `/generate` | Generate a shopping list or menu |

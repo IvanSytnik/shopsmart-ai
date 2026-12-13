@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **`503 generation_unavailable`** from `POST /generate` when OpenAI refuses for a reason only the operator can fix: no credits left (`insufficient_quota`) or the key rejected (401, 403). It carries `Retry-After`. A plain OpenAI rate limit or server error stays `503 ai_unavailable`.
+- **Generation breaker**: after such an error, `POST /generate` answers `generation_unavailable` at once for `GENERATION_BREAKER_SECONDS` (default 600, `0` = off), without calling OpenAI. The error is logged at ERROR level with its own message, for a log-based alert.
+- `GET /health` reports `"generation": "available" | "unavailable"`; `status` stays `healthy` while generation is paused, since the catalog and `POST /compare` still work.
+- Frontend: a clear "Plan generation is temporarily unavailable. Price comparison still works." message (en, uk, de) with a button that opens the compare tab.
+
+### Changed
+- A `POST /generate` call that fails upstream (OpenAI error, timeout, request deadline passed during a call) gives its daily-cap slot back, so an outage no longer uses up `DAILY_GENERATE_CAP`. Unusable replies still count: OpenAI answered and was paid.
+
+### Fixed
+- The error banner's "Refresh Page" button only hid the error. It is now **Try again** and sends the failed request again. It is not offered for `daily_limit` or `generation_unavailable`, where the same request can't succeed.
+
 ## [2.1.0] - 2026-11-10
 
 v2.1 adds list comparison across stores, promotions and a weekly price scanner. As in v2, every number is computed from the catalog; the compare mode makes no LLM call at all. Details: [docs/API.md](docs/API.md), [docs/CATALOG.md](docs/CATALOG.md).

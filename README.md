@@ -228,6 +228,7 @@ MAX_SCHEMA_ENUM_VALUES=500                 # default; above it product ids aren'
 CORS_ORIGINS=http://localhost:3000         # comma-separated; "*" is rejected
 RATE_LIMIT=10/minute                       # default; per client IP on POST /generate
 DAILY_GENERATE_CAP=200                     # default; POST /generate calls per UTC day
+GENERATION_BREAKER_SECONDS=600            # default; pause POST /generate after no credits / key rejected (0 = off)
 ENVIRONMENT=development                    # development | production (production disables /docs, /redoc, /openapi.json)
 FORWARDED_ALLOW_IPS=127.0.0.1              # read by uvicorn; proxies trusted for X-Forwarded-For
 ```
@@ -303,12 +304,12 @@ Then check `git diff data_src/catalog_at.csv`, go through `scanner_review.json` 
 
 ```bash
 cd backend
-pytest -q                                 # 537 tests in 21 files, OpenAI mocked, network blocked
+pytest -q                                 # 560 tests in 22 files, OpenAI mocked, network blocked
 ruff check . && ruff format --check .
 python scripts/build_catalog.py --check
 
 cd frontend
-npm run lint && npm run build && npm run test -- --run   # 146 tests in 14 files
+npm run lint && npm run build && npm run test -- --run   # 153 tests in 14 files
 ```
 
 Prices and dates are tested against `tests/fixtures/catalog_at.csv`, a frozen copy of the catalog as first collected (every row seen on 2026-10-15, no promotion), built with `tests/fixtures/concepts_at.csv`, the concept names of that copy, so a weekly price scan or a removed product can't break them. `tests/test_catalog_at.py` checks the live `data_src/` CSVs instead: food per store and diet, the shared concepts, brand-free concept names, source links on the store's own domain, and a `catalog.json` that matches the CSVs. The scanner's tests (`tests/test_price_scanner.py`) use a fake browser session and a mocked OpenAI client.
@@ -352,6 +353,10 @@ Step-by-step setup (OpenAI and GCP limits, secrets, Pages, custom domain, CORS, 
 - Input validation with Pydantic (enums, bounds, length limits); user preferences are passed to the model as quoted data; CORS restricted to `CORS_ORIGINS`; `/docs` disabled in production.
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## Failure handling
+
+When OpenAI refuses `POST /generate` for a reason retrying can't fix (no credits left, or the key rejected), the API answers `503` with its own code, `generation_unavailable`, instead of the general `ai_unavailable`. A breaker then pauses generation for `GENERATION_BREAKER_SECONDS` (default 10 minutes): requests get the same answer at once, with `Retry-After`, without calling OpenAI or using the daily cap, and `GET /health` shows `"generation": "unavailable"`. Every call that fails upstream gives its daily-cap slot back, so an outage never uses up the 200 a day. The frontend says that plan generation is temporarily unavailable and offers the compare tab: price comparison and the catalog make no OpenAI call and keep working. The error is logged at ERROR level as `OpenAI refused the request until the operator acts`, which a log-based alert in Cloud Logging can watch.
 
 ## Limitations
 
