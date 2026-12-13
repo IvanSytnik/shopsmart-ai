@@ -133,8 +133,10 @@ class FakeOpenAI:
     def queue_raw(self, content: str | None, **kwargs: Any) -> None:
         self.queue_completion(completion(content, **kwargs))
 
-    def queue_status(self, status: int, message: str = "error") -> None:
-        self._replies.append(httpx.Response(status, json={"error": {"message": message}}))
+    def queue_status(self, status: int, message: str = "error", **error: Any) -> None:
+        """An error reply; `error` adds fields to its body, such as `type` and `code`."""
+        body = {"error": {"message": message, **error}}
+        self._replies.append(httpx.Response(status, json=body))
 
     def queue_exception(self, error: Exception) -> None:
         self._replies.append(error)

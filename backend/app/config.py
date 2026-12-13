@@ -55,6 +55,10 @@ class Settings(BaseSettings):
     rate_limit: str = "10/minute"
     # Max /generate calls per UTC day (in-memory, per process)
     daily_generate_cap: int = Field(default=200, ge=1)
+    # After OpenAI refuses for a reason retrying can't fix (no credits left, key rejected),
+    # POST /generate answers 503 generation_unavailable for this long without calling
+    # OpenAI. 0 turns the pause off (every request still tries OpenAI).
+    generation_breaker_seconds: int = Field(default=600, ge=0)
 
     @field_validator("rate_limit")
     @classmethod

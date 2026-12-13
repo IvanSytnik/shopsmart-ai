@@ -10,7 +10,11 @@ def test_health_ok(client: TestClient) -> None:
     response = client.get("/health")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "healthy", "catalog_version": "test-small-2"}
+    assert response.json() == {
+        "status": "healthy",
+        "catalog_version": "test-small-2",
+        "generation": "available",
+    }
 
 
 def test_root_ok(client: TestClient) -> None:

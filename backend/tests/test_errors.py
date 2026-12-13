@@ -27,7 +27,10 @@ def test_openai_status_error_does_not_leak_message(
     response = client.post("/generate", json=BODY)
 
     assert response.status_code == 503
-    assert response.json() == {"detail": "AI service unavailable", "code": "ai_unavailable"}
+    assert response.json() == {
+        "detail": "Generation temporarily unavailable",
+        "code": "generation_unavailable",
+    }
     assert "sk-internal-detail" not in response.text
     assert "sk-internal-detail" in caplog.text  # the real error is logged server-side
 
