@@ -4,21 +4,21 @@ The app prices every plan from `backend/app/data/catalog.json`. That file is gen
 
 > **Disclaimer.** These are **reference prices** collected on the date shown in each row. Prices in a store, in another region or after a promotion ends may differ. ShopSmart AI is not affiliated with any of the retailers.
 
-## Current state (v1, Austria)
+## Current state (v2.1.1, Austria)
 
 | | |
 |---|---|
-| Version | `at-2026-10-15` |
-| Collected on | 2026-10-15 |
+| Version | `at-2026-11-11` |
+| Collected on | 2026-10-15, prices last confirmed 2026-11-10; rows added or fixed in v2.1.1 on 2026-11-11 |
 | Country | AT |
-| Stores | **Billa** (46 food, 4 non-food), **Hofer** (31 food) |
-| Verified | none yet (`verified=no` on every row, see below) |
+| Stores | **Billa** (58 food, 4 non-food), **Hofer** (33 food); 67 concepts, 26 sold by both |
+| Verified | none yet (`verified=no` on every row); the scanner verifies rows from v2.1.1 on, see below |
 
 ### Not included yet
 
 - **Spar**: spar.at and interspar.at refused automated page requests (HTTP 403), and search engines did not return current Spar product pages with prices. No price could be verified, so no Spar products are listed.
 - **Lidl Austria**: lidl.at loads its product tiles with JavaScript, so category pages contain no products or prices when fetched as plain HTML, and almost no regular-assortment product pages are indexed. No price could be verified, so no Lidl products are listed.
-- **Hofer** only lists fresh categories (bread, dairy, meat, fish) and current promotions online. Fruit, vegetables, pasta, rice, legumes, eggs and household goods are not on hofer.at with prices, so Hofer has none of them here. Plans that combine Hofer with Billa still cover every category.
+- **Hofer** lists bread, dairy, meat, fish, a few drinks and current promotions online (`hofer.at/produkte`, about 1,200 products, all checked on 2026-11-11). Fruit, vegetables, eggs, pasta, rice, oats, legumes and household goods are not there, apart from short-lived promotions (marked ¹, such as 3 kg of pasta or 5 kg of rice) whose pages are gone (HTTP 410) within weeks. So Hofer has none of them here, and the concepts both stores share come from the categories Hofer does list. Plans that combine Hofer with Billa still cover every category.
 
 Spar and Lidl can be added by hand from shelf labels or receipts: one row per product with a source URL to the product page and the date the price was seen.
 
@@ -93,11 +93,11 @@ In `catalog.json`, `price_eur` is the price every plan uses: the promo price whi
 | `diet_tags` | `;`-separated: `vegetarian`, `vegan`, `gluten_free`, `lactose_free` |
 | `source_url` | the product page on the store's site |
 | `price_date` | date the price was seen (`YYYY-MM-DD`) |
-| `verified` | `yes` once a person has checked the row against the store page or shelf; `no` otherwise |
+| `verified` | `yes` once the row's price was confirmed on its own `source_url` (by the scanner, or by a person against the page or shelf); `no` otherwise |
 
 ## Verifying rows
 
-All rows start as `verified=no`: they were collected by reading the stores' web pages, and nobody has checked them against a shelf or receipt yet. To verify a row, open its `source_url` (or check the shelf), correct `price_eur`, pack size or name if needed, set `price_date` to that day and `verified` to `yes`. The build prints how many rows are still unverified.
+New rows start as `verified=no`. A row becomes `verified=yes` when the price scanner applies an offer read on the row's own `source_url` with a confidence of at least 0.85 (whatever `--min-confidence` is): the page showed this product in this pack size, and its prices passed the checks. Offers from offers pages, flyers or other products' pages update prices but don't verify a row, and nothing sets `verified` back to `no`. To verify a row by hand, open its `source_url` (or check the shelf), correct `price_eur`, pack size or name if needed, set `price_date` to that day and `verified` to `yes`. The build prints how many rows are still unverified.
 
 ## Updating the catalog
 
@@ -157,7 +157,8 @@ What a changed row says is what the shelf showed on the scan day:
 | `price_eur` | the regular price seen, 2 decimals; kept when only a promo price was shown |
 | `promo_price_eur`, `promo_valid_until` | the promotion seen; cleared when the page shows none ("promo ended") |
 | `price_date` | the scan day; an unchanged price only moves the date ("confirmed") |
-| `verified`, `source_url`, names, nutrition | unchanged |
+| `verified` | `yes` when the applied offer was read on the row's own page with confidence ≥ 0.85; else unchanged |
+| `source_url`, names, nutrition | unchanged |
 
 ### Setup (once)
 
@@ -193,6 +194,7 @@ Store  Product                 Price EUR     Promo EUR                   Conf.  
 Hofer  at-hofer-whole-milk-1l  1.32 -> 1.39  -                           0.96   price
 Hofer  at-hofer-gouda-450g     3.99          - -> 3.49 until 2026-11-14  0.93   promo
 Unchanged prices confirmed: 61 (price_date -> 2026-11-10)
+Verified on their own product page: 58 (verified -> yes)
 For review: 9 offers in data_src/scanner_review.json (not in the catalog 7, low confidence 2)
 Dead product URLs (HTTP 404/410): 1; update their source_url in catalog_at.csv:
   at-hofer-protein-yogurt-500g  HTTP 410  https://www.hofer.at/produkt/milsani-high-protein-naturjoghurt-000000000000517851

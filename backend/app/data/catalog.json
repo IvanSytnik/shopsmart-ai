@@ -1,6 +1,6 @@
 {
-  "version": "at-2026-11-10",
-  "price_date": "2026-11-10",
+  "version": "at-2026-11-11",
+  "price_date": "2026-11-11",
   "products": [
     {
       "id": "at-hofer-whole-milk-1l",
@@ -177,35 +177,6 @@
       "price_date": "2026-11-10"
     },
     {
-      "id": "at-hofer-protein-yogurt-500g",
-      "concept_id": "yogurt_high_protein",
-      "country": "AT",
-      "store": "Hofer",
-      "name": {
-        "en": "High-protein natural yogurt",
-        "uk": "Натуральний йогурт з високим вмістом білка",
-        "de": "High Protein Naturjoghurt"
-      },
-      "category": "dairy",
-      "unit": "kg",
-      "pack_size": 0.5,
-      "portion_unit": "g",
-      "price_eur": 1.23,
-      "regular_price_eur": 1.23,
-      "promo_price_eur": null,
-      "promo_valid_until": null,
-      "kcal": 300.0,
-      "protein_g": 50.0,
-      "fat_g": 1.0,
-      "carbs_g": 20.0,
-      "diet_tags": [
-        "vegetarian",
-        "gluten_free"
-      ],
-      "source_url": "https://www.hofer.at/produkt/milsani-high-protein-naturjoghurt-000000000000517851",
-      "price_date": "2026-11-10"
-    },
-    {
       "id": "at-hofer-buttermilk-500ml",
       "concept_id": "buttermilk",
       "country": "AT",
@@ -292,6 +263,35 @@
       ],
       "source_url": "https://www.hofer.at/produkt/milfina-frischkaesefass-natur-20-fett-000000000113411002",
       "price_date": "2026-11-10"
+    },
+    {
+      "id": "at-hofer-quark-250g",
+      "concept_id": "quark",
+      "country": "AT",
+      "store": "Hofer",
+      "name": {
+        "en": "Creamy quark, 20% fat in dry matter",
+        "uk": "Кремовий сир (топфен), 20% жиру в сухій речовині",
+        "de": "Speisetopfen cremig, 20% F.i.T."
+      },
+      "category": "dairy",
+      "unit": "kg",
+      "pack_size": 0.25,
+      "portion_unit": "g",
+      "price_eur": 1.19,
+      "regular_price_eur": 1.19,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 245.0,
+      "protein_g": 27.5,
+      "fat_g": 11.0,
+      "carbs_g": 9.2,
+      "diet_tags": [
+        "vegetarian",
+        "gluten_free"
+      ],
+      "source_url": "https://www.hofer.at/produkt/milsani-speisetopfen-cremig-000000000110672003",
+      "price_date": "2026-11-11"
     },
     {
       "id": "at-hofer-whipping-cream-250ml",
@@ -691,8 +691,8 @@
       "unit": "kg",
       "pack_size": 0.4,
       "portion_unit": "g",
-      "price_eur": 3.49,
-      "regular_price_eur": 3.49,
+      "price_eur": 4.99,
+      "regular_price_eur": 4.99,
       "promo_price_eur": null,
       "promo_valid_until": null,
       "kcal": 440.0,
@@ -704,7 +704,7 @@
         "lactose_free"
       ],
       "source_url": "https://www.hofer.at/produkt/sonnhof-maishendl-geschnetzeltes-000000000000696879",
-      "price_date": "2026-11-10"
+      "price_date": "2026-11-11"
     },
     {
       "id": "at-hofer-chicken-thighs-400g",
@@ -879,6 +879,35 @@
       "price_date": "2026-11-10"
     },
     {
+      "id": "at-hofer-smoked-salmon-200g",
+      "concept_id": "salmon_smoked",
+      "country": "AT",
+      "store": "Hofer",
+      "name": {
+        "en": "Smoked salmon",
+        "uk": "Копчений лосось",
+        "de": "Räucherlachs"
+      },
+      "category": "fish",
+      "unit": "kg",
+      "pack_size": 0.2,
+      "portion_unit": "g",
+      "price_eur": 4.99,
+      "regular_price_eur": 4.99,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 360.0,
+      "protein_g": 44.0,
+      "fat_g": 20.0,
+      "carbs_g": 0.0,
+      "diet_tags": [
+        "gluten_free",
+        "lactose_free"
+      ],
+      "source_url": "https://www.hofer.at/produkt/almare-seafood-raeucherlachs-000000000000107223",
+      "price_date": "2026-11-11"
+    },
+    {
       "id": "at-hofer-arctic-prawns-100g",
       "concept_id": "prawns",
       "country": "AT",
@@ -906,6 +935,37 @@
       ],
       "source_url": "https://www.hofer.at/produkt/almare-seafood-garnelen-sortiment-eismeergarnelen-000000000580827001",
       "price_date": "2026-11-10"
+    },
+    {
+      "id": "at-hofer-organic-apple-juice-1l",
+      "concept_id": "juice_apple",
+      "country": "AT",
+      "store": "Hofer",
+      "name": {
+        "en": "Organic apple juice, cloudy",
+        "uk": "Органічний яблучний сік, нефільтрований",
+        "de": "BIO-Apfelsaft naturtrüb"
+      },
+      "category": "beverages",
+      "unit": "l",
+      "pack_size": 1.0,
+      "portion_unit": "ml",
+      "price_eur": 1.49,
+      "regular_price_eur": 1.49,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 460.0,
+      "protein_g": 1.0,
+      "fat_g": 1.0,
+      "carbs_g": 110.0,
+      "diet_tags": [
+        "vegan",
+        "vegetarian",
+        "gluten_free",
+        "lactose_free"
+      ],
+      "source_url": "https://www.hofer.at/produkt/zurueck-zum-ursprung-bio-apfelsaft-000000000000570638",
+      "price_date": "2026-11-11"
     },
     {
       "id": "at-billa-bananas-1kg",
@@ -975,30 +1035,30 @@
       "country": "AT",
       "store": "Billa",
       "name": {
-        "en": "White seedless grapes",
-        "uk": "Білий виноград без кісточок",
-        "de": "Trauben weiß kernlos"
+        "en": "Seedless blue grapes",
+        "uk": "Синій виноград без кісточок",
+        "de": "Blaue Trauben kernlos"
       },
       "category": "fruits",
       "unit": "kg",
       "pack_size": 0.5,
       "portion_unit": "g",
-      "price_eur": 1.99,
-      "regular_price_eur": 1.99,
+      "price_eur": 2.49,
+      "regular_price_eur": 2.49,
       "promo_price_eur": null,
       "promo_valid_until": null,
-      "kcal": 350.0,
+      "kcal": 355.0,
       "protein_g": 3.5,
-      "fat_g": 1.0,
-      "carbs_g": 80.0,
+      "fat_g": 1.5,
+      "carbs_g": 78.0,
       "diet_tags": [
         "vegan",
         "vegetarian",
         "gluten_free",
         "lactose_free"
       ],
-      "source_url": "https://shop.billa.at/produkte/trauben-weiss-kernlos-0089414",
-      "price_date": "2026-11-10"
+      "source_url": "https://shop.billa.at/produkte/blaue-trauben-kernlos-00405960",
+      "price_date": "2026-11-11"
     },
     {
       "id": "at-billa-onions-1kg",
@@ -1094,35 +1154,35 @@
       "price_date": "2026-11-10"
     },
     {
-      "id": "at-billa-mushrooms-200g",
+      "id": "at-billa-mushrooms-500g",
       "concept_id": "mushrooms",
       "country": "AT",
       "store": "Billa",
       "name": {
         "en": "Button mushrooms",
         "uk": "Печериці",
-        "de": "Champignons"
+        "de": "Clever Champignons"
       },
       "category": "vegetables",
       "unit": "kg",
-      "pack_size": 0.2,
+      "pack_size": 0.5,
       "portion_unit": "g",
-      "price_eur": 2.28,
-      "regular_price_eur": 2.28,
+      "price_eur": 1.99,
+      "regular_price_eur": 1.99,
       "promo_price_eur": null,
       "promo_valid_until": null,
-      "kcal": 44.0,
-      "protein_g": 6.0,
-      "fat_g": 0.6,
-      "carbs_g": 2.0,
+      "kcal": 110.0,
+      "protein_g": 15.0,
+      "fat_g": 1.5,
+      "carbs_g": 5.0,
       "diet_tags": [
         "vegan",
         "vegetarian",
         "gluten_free",
         "lactose_free"
       ],
-      "source_url": "https://shop.billa.at/produkte/ja-natuerlich-champignon-00410116",
-      "price_date": "2026-11-10"
+      "source_url": "https://shop.billa.at/produkte/clever-champignons-00705790",
+      "price_date": "2026-11-11"
     },
     {
       "id": "at-billa-soup-vegetables-500g",
@@ -1875,6 +1935,182 @@
       "price_date": "2026-11-10"
     },
     {
+      "id": "at-billa-emmental-slices-400g",
+      "concept_id": "cheese_emmental",
+      "country": "AT",
+      "store": "Billa",
+      "name": {
+        "en": "Emmental cheese slices",
+        "uk": "Сир Емменталь, скибочки",
+        "de": "Clever Emmentaler Scheiben"
+      },
+      "category": "dairy",
+      "unit": "kg",
+      "pack_size": 0.4,
+      "portion_unit": "g",
+      "price_eur": 3.98,
+      "regular_price_eur": 3.98,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 1580.0,
+      "protein_g": 116.0,
+      "fat_g": 124.0,
+      "carbs_g": 0.0,
+      "diet_tags": [
+        "vegetarian",
+        "gluten_free",
+        "lactose_free"
+      ],
+      "source_url": "https://shop.billa.at/produkte/clever-emmentaler-scheiben-00450351",
+      "price_date": "2026-11-11"
+    },
+    {
+      "id": "at-billa-pizza-cheese-250g",
+      "concept_id": "cheese_grated",
+      "country": "AT",
+      "store": "Billa",
+      "name": {
+        "en": "Grated pizza cheese",
+        "uk": "Тертий сир для піци",
+        "de": "Clever Pizzakäse gerieben"
+      },
+      "category": "dairy",
+      "unit": "kg",
+      "pack_size": 0.25,
+      "portion_unit": "g",
+      "price_eur": 1.99,
+      "regular_price_eur": 1.99,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 837.5,
+      "protein_g": 62.5,
+      "fat_g": 62.5,
+      "carbs_g": 6.5,
+      "diet_tags": [
+        "vegetarian",
+        "gluten_free",
+        "lactose_free"
+      ],
+      "source_url": "https://shop.billa.at/produkte/clever-pizzakaese-gerieben-00457741",
+      "price_date": "2026-11-11"
+    },
+    {
+      "id": "at-billa-feta-200g",
+      "concept_id": "cheese_feta",
+      "country": "AT",
+      "store": "Billa",
+      "name": {
+        "en": "Feta",
+        "uk": "Сир фета",
+        "de": "Feta"
+      },
+      "category": "dairy",
+      "unit": "kg",
+      "pack_size": 0.2,
+      "portion_unit": "g",
+      "price_eur": 2.49,
+      "regular_price_eur": 2.49,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 552.0,
+      "protein_g": 34.0,
+      "fat_g": 46.0,
+      "carbs_g": 1.4,
+      "diet_tags": [
+        "vegetarian",
+        "gluten_free"
+      ],
+      "source_url": "https://shop.billa.at/produkte/feta-00317877",
+      "price_date": "2026-11-11"
+    },
+    {
+      "id": "at-billa-cream-cheese-200g",
+      "concept_id": "cream_cheese",
+      "country": "AT",
+      "store": "Billa",
+      "name": {
+        "en": "Cream cheese, plain",
+        "uk": "Вершковий сир, натуральний",
+        "de": "Clever Frischkäse Natur"
+      },
+      "category": "dairy",
+      "unit": "kg",
+      "pack_size": 0.2,
+      "portion_unit": "g",
+      "price_eur": 1.13,
+      "regular_price_eur": 1.13,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 554.0,
+      "protein_g": 16.2,
+      "fat_g": 50.0,
+      "carbs_g": 9.6,
+      "diet_tags": [
+        "vegetarian",
+        "gluten_free"
+      ],
+      "source_url": "https://shop.billa.at/produkte/clever-frischkaese-natur-00320394",
+      "price_date": "2026-11-11"
+    },
+    {
+      "id": "at-billa-buttermilk-500ml",
+      "concept_id": "buttermilk",
+      "country": "AT",
+      "store": "Billa",
+      "name": {
+        "en": "Buttermilk",
+        "uk": "Маслянка",
+        "de": "Clever Buttermilch"
+      },
+      "category": "dairy",
+      "unit": "l",
+      "pack_size": 0.5,
+      "portion_unit": "ml",
+      "price_eur": 0.79,
+      "regular_price_eur": 0.79,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 185.0,
+      "protein_g": 16.0,
+      "fat_g": 5.0,
+      "carbs_g": 19.5,
+      "diet_tags": [
+        "vegetarian",
+        "gluten_free"
+      ],
+      "source_url": "https://shop.billa.at/produkte/clever-buttermilch-00675779",
+      "price_date": "2026-11-11"
+    },
+    {
+      "id": "at-billa-whipping-cream-250ml",
+      "concept_id": "cream_whipping",
+      "country": "AT",
+      "store": "Billa",
+      "name": {
+        "en": "Whipping cream 36%",
+        "uk": "Вершки для збивання 36%",
+        "de": "Clever Schlagobers 36% länger frisch"
+      },
+      "category": "dairy",
+      "unit": "l",
+      "pack_size": 0.25,
+      "portion_unit": "ml",
+      "price_eur": 1.49,
+      "regular_price_eur": 1.49,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 862.5,
+      "protein_g": 5.8,
+      "fat_g": 90.0,
+      "carbs_g": 7.5,
+      "diet_tags": [
+        "vegetarian",
+        "gluten_free"
+      ],
+      "source_url": "https://shop.billa.at/produkte/clever-schlagobers-36-laenger-frisch-00962052",
+      "price_date": "2026-11-11"
+    },
+    {
       "id": "at-billa-oat-drink-1l",
       "concept_id": "oat_drink",
       "country": "AT",
@@ -2025,6 +2261,36 @@
       "price_date": "2026-11-10"
     },
     {
+      "id": "at-billa-organic-rye-crispbread-250g",
+      "concept_id": "crispbread_rye",
+      "country": "AT",
+      "store": "Billa",
+      "name": {
+        "en": "Organic wholemeal rye crispbread",
+        "uk": "Органічні житні хлібці з цільного зерна",
+        "de": "BILLA Bio Knäckebrot Roggenvollkorn"
+      },
+      "category": "bread",
+      "unit": "kg",
+      "pack_size": 0.25,
+      "portion_unit": "g",
+      "price_eur": 1.99,
+      "regular_price_eur": 1.99,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 777.5,
+      "protein_g": 19.5,
+      "fat_g": 3.2,
+      "carbs_g": 147.5,
+      "diet_tags": [
+        "vegan",
+        "vegetarian",
+        "lactose_free"
+      ],
+      "source_url": "https://shop.billa.at/produkte/billa-bio-knaeckebrot-roggenvollkorn-00715180",
+      "price_date": "2026-11-11"
+    },
+    {
       "id": "at-billa-chicken-fillet-700g",
       "concept_id": "chicken_breast",
       "country": "AT",
@@ -2054,6 +2320,35 @@
       "price_date": "2026-11-10"
     },
     {
+      "id": "at-billa-chicken-thigh-fillets-500g",
+      "concept_id": "chicken_thighs",
+      "country": "AT",
+      "store": "Billa",
+      "name": {
+        "en": "Chicken thigh fillets, skinless and boneless",
+        "uk": "Філе курячих стегон без шкіри та кісток",
+        "de": "Clever Oberkeulenschnitzel Natur"
+      },
+      "category": "meat",
+      "unit": "kg",
+      "pack_size": 0.5,
+      "portion_unit": "g",
+      "price_eur": 4.99,
+      "regular_price_eur": 4.99,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 480.0,
+      "protein_g": 75.0,
+      "fat_g": 20.0,
+      "carbs_g": 0.0,
+      "diet_tags": [
+        "gluten_free",
+        "lactose_free"
+      ],
+      "source_url": "https://shop.billa.at/produkte/clever-oberkeulenschnitzel-natur-00508814",
+      "price_date": "2026-11-11"
+    },
+    {
       "id": "at-billa-mixed-mince-1kg",
       "concept_id": "minced_meat",
       "country": "AT",
@@ -2081,6 +2376,64 @@
       ],
       "source_url": "https://shop.billa.at/produkte/clever-faschiertes-gemischt-00740974",
       "price_date": "2026-11-10"
+    },
+    {
+      "id": "at-billa-beef-mince-500g",
+      "concept_id": "minced_beef",
+      "country": "AT",
+      "store": "Billa",
+      "name": {
+        "en": "Minced beef",
+        "uk": "Яловичий фарш",
+        "de": "Clever Rinderfaschiertes"
+      },
+      "category": "meat",
+      "unit": "kg",
+      "pack_size": 0.5,
+      "portion_unit": "g",
+      "price_eur": 6.49,
+      "regular_price_eur": 6.49,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 1180.0,
+      "protein_g": 90.0,
+      "fat_g": 90.0,
+      "carbs_g": 0.0,
+      "diet_tags": [
+        "gluten_free",
+        "lactose_free"
+      ],
+      "source_url": "https://shop.billa.at/produkte/clever-rinderfaschiertes-00578615",
+      "price_date": "2026-11-11"
+    },
+    {
+      "id": "at-billa-cevapcici-350g",
+      "concept_id": "cevapcici",
+      "country": "AT",
+      "store": "Billa",
+      "name": {
+        "en": "Cevapcici, seasoned",
+        "uk": "Чевапчичі, приправлені",
+        "de": "Hofstädter Die Grillerei Cevapcici gewürzt"
+      },
+      "category": "meat",
+      "unit": "kg",
+      "pack_size": 0.35,
+      "portion_unit": "g",
+      "price_eur": 4.79,
+      "regular_price_eur": 4.79,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 1148.0,
+      "protein_g": 49.0,
+      "fat_g": 105.0,
+      "carbs_g": 2.1,
+      "diet_tags": [
+        "gluten_free",
+        "lactose_free"
+      ],
+      "source_url": "https://shop.billa.at/produkte/hofstaedter-die-grillerei-cevapcici-gewuerzt-00871646",
+      "price_date": "2026-11-11"
     },
     {
       "id": "at-billa-frankfurters-480g",
@@ -2139,6 +2492,35 @@
       "price_date": "2026-11-10"
     },
     {
+      "id": "at-billa-extrawurst-slices-200g",
+      "concept_id": "extrawurst",
+      "country": "AT",
+      "store": "Billa",
+      "name": {
+        "en": "Extrawurst slices",
+        "uk": "Ковбаса Екстравурст, скибочки",
+        "de": "Clever Extrawurst geschnitten"
+      },
+      "category": "meat",
+      "unit": "kg",
+      "pack_size": 0.2,
+      "portion_unit": "g",
+      "price_eur": 1.49,
+      "regular_price_eur": 1.49,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 452.0,
+      "protein_g": 22.0,
+      "fat_g": 40.0,
+      "carbs_g": 0.0,
+      "diet_tags": [
+        "gluten_free",
+        "lactose_free"
+      ],
+      "source_url": "https://shop.billa.at/produkte/clever-extrawurst-geschnitten-00296815",
+      "price_date": "2026-11-11"
+    },
+    {
       "id": "at-billa-smoked-salmon-200g",
       "concept_id": "salmon_smoked",
       "country": "AT",
@@ -2166,6 +2548,35 @@
       ],
       "source_url": "https://shop.billa.at/produkte/clever-raeucherlachs-00715222",
       "price_date": "2026-11-10"
+    },
+    {
+      "id": "at-billa-trout-fillet-125g",
+      "concept_id": "trout_smoked",
+      "country": "AT",
+      "store": "Billa",
+      "name": {
+        "en": "Smoked rainbow trout fillet",
+        "uk": "Копчене філе райдужної форелі",
+        "de": "Clever Regenbogenforellen Filet geräuchert"
+      },
+      "category": "fish",
+      "unit": "kg",
+      "pack_size": 0.125,
+      "portion_unit": "g",
+      "price_eur": 3.29,
+      "regular_price_eur": 3.29,
+      "promo_price_eur": null,
+      "promo_valid_until": null,
+      "kcal": 168.8,
+      "protein_g": 28.8,
+      "fat_g": 5.8,
+      "carbs_g": 0.0,
+      "diet_tags": [
+        "gluten_free",
+        "lactose_free"
+      ],
+      "source_url": "https://shop.billa.at/produkte/clever-regenbogenforellen-filet-geraeuchert-00435758",
+      "price_date": "2026-11-11"
     },
     {
       "id": "at-billa-salmon-fillet-300g",
@@ -2920,14 +3331,6 @@
         "en": "Canned tuna",
         "uk": "Консервований тунець",
         "de": "Thunfisch, Dose"
-      }
-    },
-    {
-      "concept_id": "yogurt_high_protein",
-      "name": {
-        "en": "High-protein yogurt",
-        "uk": "Протеїновий йогурт",
-        "de": "High-Protein-Joghurt"
       }
     },
     {

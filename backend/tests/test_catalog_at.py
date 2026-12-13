@@ -30,7 +30,7 @@ from scripts.build_catalog import (
     render,
     report,
 )
-from tests.conftest import FROZEN_CATALOG_AT, FakeOpenAI
+from tests.conftest import FROZEN_CATALOG_AT, FROZEN_CONCEPTS_AT, FakeOpenAI
 from tests.test_catalog import PRODUCTION_CATALOG
 
 CATALOG = load_catalog(PRODUCTION_CATALOG)
@@ -155,6 +155,23 @@ SHARED_CONCEPTS = {
     "chicken_breast",
     "ham_cooked",
     "salmon_fillet",
+    # v2.1.1: Hofer quark, smoked salmon and apple juice; Billa for Hofer's cheeses, cream,
+    # buttermilk, crispbread, beef mince, chicken thighs, cevapcici, extrawurst, smoked trout.
+    "quark",
+    "salmon_smoked",
+    "juice_apple",
+    "cheese_emmental",
+    "cheese_grated",
+    "cheese_feta",
+    "cream_cheese",
+    "buttermilk",
+    "cream_whipping",
+    "crispbread_rye",
+    "minced_beef",
+    "chicken_thighs",
+    "cevapcici",
+    "extrawurst",
+    "trout_smoked",
 }
 
 
@@ -221,7 +238,7 @@ def test_lactose_free_hofer_includes_the_vegan_breads() -> None:
     candidates = {p.id for p in CATALOG.candidates("AT", ["Hofer"], ["lactose_free"])}
 
     assert {i for i in VEGAN_BREADS if i.startswith("at-hofer-")} <= candidates
-    assert len(candidates) == 20
+    assert len(candidates) == 22
 
 
 # Store names and own brands of Billa and Hofer (and the ones before them) that show up in
@@ -411,7 +428,7 @@ def with_butter_promo(**changes: str) -> list[dict[str, str]]:
 
 def test_build_prices_a_running_promotion(tmp_path: Path) -> None:
     rows = with_butter_promo(promo_valid_until="2026-10-21")
-    catalog, built_rows = build(write_csv(tmp_path / "promo.csv", rows))
+    catalog, built_rows = build(write_csv(tmp_path / "promo.csv", rows), FROZEN_CONCEPTS_AT)
 
     butter = next(p for p in catalog.products if p.id == BUTTER)
     assert tuple(getattr(butter, field) for field in PRICES) == (
@@ -428,7 +445,7 @@ def test_build_prices_a_running_promotion(tmp_path: Path) -> None:
 def test_build_uses_the_regular_price_once_a_promotion_has_ended(tmp_path: Path) -> None:
     # Seen on 2026-10-10, ended before the catalog's price_date (2026-10-15, the other rows).
     rows = with_butter_promo(promo_valid_until="2026-10-14", price_date="2026-10-10")
-    catalog, built_rows = build(write_csv(tmp_path / "promo.csv", rows))
+    catalog, built_rows = build(write_csv(tmp_path / "promo.csv", rows), FROZEN_CONCEPTS_AT)
 
     butter = next(p for p in catalog.products if p.id == BUTTER)
     assert tuple(getattr(butter, field) for field in PRICES) == (

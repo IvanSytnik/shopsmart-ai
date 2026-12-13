@@ -29,7 +29,13 @@ from pathlib import Path
 from openai import AsyncOpenAI
 from pydantic import ValidationError
 
-from scripts.build_catalog import DEFAULT_OUTPUT, DEFAULT_SOURCE, BuildError, read_rows
+from scripts.build_catalog import (
+    DEFAULT_CONCEPTS,
+    DEFAULT_OUTPUT,
+    DEFAULT_SOURCE,
+    BuildError,
+    read_rows,
+)
 from scripts.price_scanner.adapters import ADAPTERS, FLYER_PORTALS, StoreAdapter
 from scripts.price_scanner.browser import BrowserSession, login, run_folder
 from scripts.price_scanner.capture import Capture
@@ -116,6 +122,7 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     )
     paths = parser.add_argument_group("paths")
     paths.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
+    paths.add_argument("--concepts", type=Path, default=DEFAULT_CONCEPTS)
     paths.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     paths.add_argument("--review-file", type=Path, default=DEFAULT_REVIEW_FILE)
     paths.add_argument("--runs-dir", type=Path, default=RUNS_DIR)
@@ -269,6 +276,8 @@ def run(
         print("No price changes.")
     if confirmed := len(plan.updates) - len(changed):
         print(f"Unchanged prices confirmed: {confirmed} (price_date -> {log.scanned_on})")
+    if verified := sum(u.verifies for u in plan.updates):
+        print(f"Verified on their own product page: {verified} (verified -> yes)")
     dead = dead_product_urls((row for row in rows if row["store"] in stores), failures)
     write_review(
         args.review_file,
@@ -310,7 +319,9 @@ def run(
     if not plan.updates:
         print("Nothing to apply.")
         return 0
-    build_report = save_catalog(apply_updates(rows, plan.updates), args.source, args.output)
+    build_report = save_catalog(
+        apply_updates(rows, plan.updates), args.source, args.output, args.concepts
+    )
     print(build_report)
     print(f"Updated {len(plan.updates)} row(s) in {args.source} and rebuilt {args.output}")
     return 0

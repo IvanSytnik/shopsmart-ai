@@ -26,6 +26,9 @@ FAKE_BASE_URL = "https://openai.test/v1"
 # catalog_at.csv as first collected: every row seen on 2026-10-15, no promotion. Tests of
 # prices and dates use this copy; data_src/catalog_at.csv changes with every price scan.
 FROZEN_CATALOG_AT = Path(__file__).parent / "fixtures" / "catalog_at.csv"
+# concepts_at.csv naming the concepts of FROZEN_CATALOG_AT (data_src/concepts_at.csv follows
+# the live CSV and drops concepts whose last product is gone). Build the frozen CSV with it.
+FROZEN_CONCEPTS_AT = Path(__file__).parent / "fixtures" / "concepts_at.csv"
 
 # A valid request against the fixture catalog: AT, 18 food candidates.
 BODY: dict[str, Any] = {"supermarkets": ["Lidl", "Penny"], "budget": 50}

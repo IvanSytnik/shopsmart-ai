@@ -72,7 +72,7 @@ The full pipeline (candidate selection on tight budgets, portion rules, repair c
 
 You build the list; the server prices it. Same list, same catalog, same day: same answer, in milliseconds, without an OpenAI call.
 
-- **Concepts.** Every product has a `concept_id` shared by the products a shopper would buy in place of each other, in any store: `milk_whole` covers fresh and UHT milk of any brand. The catalog has 68 concepts; 11 are sold by both Billa and Hofer. Each has a neutral, brand-free name in en, uk and de from `data_src/concepts_at.csv` (`Butter`, not `Clever Teebutter`). The autocomplete matches that name in all three languages and the products' own names (brands, variants), ignoring case and accents.
+- **Concepts.** Every product has a `concept_id` shared by the products a shopper would buy in place of each other, in any store: `milk_whole` covers fresh and UHT milk of any brand. The catalog has 67 concepts; 26 are sold by both Billa and Hofer. Each has a neutral, brand-free name in en, uk and de from `data_src/concepts_at.csv` (`Butter`, not `Clever Teebutter`). The autocomplete matches that name in all three languages and the products' own names (brands, variants), ignoring case and accents.
 - **Pack sizes.** `quantity` counts the concept's `reference_pack_size`, its smallest pack in the country. Each store buys the fewest whole packs that hold at least that much: 2 × yogurt (smallest pack 250 g) is 2 × 250 g at Billa and 1 × 500 g at Hofer, so totals compare the same amount.
 - **Which product.** Within a store, the lowest `line_total_eur` for that amount wins; ties go to the lower price per kg, l or piece. A cheaper-per-kg 1 kg pack doesn't win when 250 g were asked for and a 250 g pack costs less.
 - **Single store or split.** `single_store_rankings` ranks the stores by missing items, then total. `split_basket` takes every item from the store where it costs least (cherry-picking). Savings compare the same items: what a store charges above the split for the items it has.
@@ -285,7 +285,7 @@ Every row is validated with the app's Pydantic schema; any invalid row fails the
   - the row isn't dated after the scan.
 
   Everything else goes to `data_src/scanner_review.json` (git-ignored) with its reason, e.g. `page_mismatch` (a product page shows another product or pack size), `low_confidence`, `not_in_catalog` or `conflict`. Product pages that answer HTTP 404 or 410 are listed there under `dead_product_url`.
-- **Writing.** `--apply` runs the changed rows through the build's validation first; a failing build writes neither the CSV nor the JSON. An applied row gets the scan day as `price_date`; for a confirmed price, that is the only change.
+- **Writing.** `--apply` runs the changed rows through the build's validation first; a failing build writes neither the CSV nor the JSON. An applied row gets the scan day as `price_date`; for a confirmed price, that is the only change. A row whose offer was read on its own `source_url` with confidence ≥ 0.85 also becomes `verified=yes`.
 
 ```bash
 cd backend && source .venv/bin/activate
@@ -303,7 +303,7 @@ Then check `git diff data_src/catalog_at.csv`, go through `scanner_review.json` 
 
 ```bash
 cd backend
-pytest -q                                 # 529 tests in 21 files, OpenAI mocked, network blocked
+pytest -q                                 # 537 tests in 21 files, OpenAI mocked, network blocked
 ruff check . && ruff format --check .
 python scripts/build_catalog.py --check
 
@@ -311,7 +311,7 @@ cd frontend
 npm run lint && npm run build && npm run test -- --run   # 146 tests in 14 files
 ```
 
-Prices and dates are tested against `tests/fixtures/catalog_at.csv`, a frozen copy of the catalog as first collected (every row seen on 2026-10-15, no promotion), so a weekly price scan can't break them. `tests/test_catalog_at.py` checks the live `data_src/` CSVs instead: food per store and diet, the shared concepts, brand-free concept names, source links on the store's own domain, and a `catalog.json` that matches the CSVs. The scanner's tests (`tests/test_price_scanner.py`) use a fake browser session and a mocked OpenAI client.
+Prices and dates are tested against `tests/fixtures/catalog_at.csv`, a frozen copy of the catalog as first collected (every row seen on 2026-10-15, no promotion), built with `tests/fixtures/concepts_at.csv`, the concept names of that copy, so a weekly price scan or a removed product can't break them. `tests/test_catalog_at.py` checks the live `data_src/` CSVs instead: food per store and diet, the shared concepts, brand-free concept names, source links on the store's own domain, and a `catalog.json` that matches the CSVs. The scanner's tests (`tests/test_price_scanner.py`) use a fake browser session and a mocked OpenAI client.
 
 CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs all of these on every push and pull request to `main`; it needs no secrets.
 
@@ -355,13 +355,12 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
 ## Limitations
 
-- **Reference prices as of 2026-11-10** (catalog `at-2026-11-10`), for **Billa and Hofer only** (Austria): 81 products (Billa 46 food and 4 non-food, Hofer 31 food) in 68 concepts, 11 of them sold by both. The scan that day changed 7 Billa prices and confirmed the other 74; the catalog records no promotion as of that date. Real shelf prices differ by region and day, and the catalog only moves when someone runs the scanner and commits the result.
-- **No row checked by a person yet** (`verified=no` on all 81): prices were read from the stores' web pages, by hand at first and by the scanner since.
-- **Hofer** lists only bread, dairy, meat and fish online, so the catalog has no Hofer fruit, vegetables, pantry or household goods; compare shows them as missing at Hofer.
-- **Two dead source links**: in the 2026-11-10 scan the Billa product pages of `at-billa-grapes-500g` and `at-billa-mushrooms-200g` answered HTTP 404; their prices were confirmed from Billa's offers page, but their `source_url` still needs a new link.
+- **Reference prices as of 2026-11-10/11** (catalog `at-2026-11-11`), for **Billa and Hofer only** (Austria): 95 products (Billa 58 food and 4 non-food, Hofer 33 food) in 67 concepts, 26 of them sold by both. The scan on 2026-11-10 changed 7 Billa prices and confirmed the rest; the 15 rows added in v2.1.1 and the 3 fixed ones were read off their product pages on 2026-11-11. The catalog records no promotion as of that date. Real shelf prices differ by region and day, and the catalog only moves when someone runs the scanner and commits the result.
+- **No row verified yet** (`verified=no` on all 95): prices were read from the stores' web pages, by hand at first and by the scanner since. From v2.1.1 an applied scan sets `verified=yes` on the rows its own product page confirmed.
+- **Hofer** lists only bread, dairy, meat, fish and a few drinks online; fruit, vegetables, eggs, pasta and rice appear only as short-lived promotions. So the catalog has no Hofer fruit, vegetables, pantry or household goods, and compare shows them as missing at Hofer.
 - **The scanner depends on the shops' pages**: a new layout, cookie banner or captcha shows up as product pages without a price (`--login` again). It runs on a local browser profile, not on a server or in CI.
 - **No Spar, Lidl or German stores**: Spar and Lidl Austria had no machine-readable prices (see [docs/CATALOG.md](docs/CATALOG.md)); the API supports a `DE` country, but the catalog has no German stores yet.
-- **Nutrition from standard tables**, not from each product's label.
+- **Nutrition mostly from standard tables**, not from each product's label; rows added in v2.1.1 use the values on the product page or pack where one shows them.
 - **In-memory rate limit and daily cap**: correct only for a single instance (hence `max-instances=1`); counters reset on restart.
 - **Share links can get long** for large plans; links over 8000 characters are refused (copy or print instead). Compare lists carry no prices and stay short.
 
