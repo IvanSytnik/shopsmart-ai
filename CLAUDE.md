@@ -140,6 +140,7 @@ Before saying a task is done, everything CI runs must pass: backend `pytest -q` 
 | `CORS_ORIGINS` | backend | `http://localhost:3000,https://shopsmart.example` |
 | `RATE_LIMIT` | backend (`POST /generate` only) | `10/minute` |
 | `DAILY_GENERATE_CAP` | backend (`POST /generate` only) | `200` |
+| `GENERATION_BREAKER_SECONDS` | backend (`POST /generate` only) | `600` (`0` = off) |
 | `ENVIRONMENT` | backend | `development` / `production` |
 | `CATALOG_PATH` | backend | `app/data/catalog.json` |
 | `SCANNER_MODEL`, `SCANNER_*` | scanner only (ignored by the app) | `gpt-4o-mini` |

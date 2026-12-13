@@ -72,6 +72,49 @@ describe('App', () => {
     expect((await screen.findByRole('alert')).textContent).toContain('Could not generate a plan.');
   });
 
+  it('sends the same request again on "Try again"', async () => {
+    const fetchMock = mockFetch(undefined, [
+      { status: 503, body: { detail: 'x', code: 'ai_unavailable' } },
+      { status: 200, body: SHOPPING },
+    ]);
+    render(<App />);
+
+    const user = await submitForm();
+    await screen.findByRole('alert');
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+
+    expect((await screen.findByTestId('total')).textContent).toBe('€8.85');
+    expect(screen.queryByRole('alert')).toBeNull();
+    const bodies = fetchMock.mock.calls
+      .filter(([url]) => String(url).endsWith('/generate'))
+      .map(call => (call as unknown as [string, RequestInit])[1].body);
+    expect(bodies).toHaveLength(2);
+    expect(bodies[1]).toBe(bodies[0]);
+  });
+
+  it('offers price comparison, not a retry, while generation is unavailable', async () => {
+    const fetchMock = mockFetch(undefined, [
+      { status: 503, body: { detail: 'Raw backend detail', code: 'generation_unavailable' } },
+    ]);
+    render(<App />);
+
+    const user = await submitForm();
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Plan generation is temporarily unavailable.');
+    expect(alert.textContent).not.toContain('Raw backend detail');
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Compare prices' }));
+
+    expect(await screen.findByRole('combobox', { name: 'Add products' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Compare' }).getAttribute('aria-pressed')).toBe(
+      'true'
+    );
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith('/generate'))).toHaveLength(
+      1
+    );
+  });
+
   it('sends the request, shows the result and saves it to history', async () => {
     const fetchMock = mockFetch(undefined, [{ status: 200, body: SHOPPING }]);
     render(<App />);

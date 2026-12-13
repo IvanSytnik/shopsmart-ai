@@ -9,6 +9,7 @@ export const ERROR_MESSAGE_KEYS: Record<ErrorCode, TranslationKey> = {
   rate_limited: 'errorRateLimited',
   daily_limit: 'errorDailyLimit',
   ai_unavailable: 'errorAiUnavailable',
+  generation_unavailable: 'errorGenerationUnavailable',
   ai_timeout: 'errorTimeout',
   generation_failed: 'errorGenerationFailed',
   network_error: 'errorNetwork',

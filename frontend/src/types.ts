@@ -208,6 +208,7 @@ export type ApiErrorCode =
   | 'rate_limited'
   | 'daily_limit'
   | 'ai_unavailable'
+  | 'generation_unavailable'
   | 'ai_timeout'
   | 'generation_failed';
 

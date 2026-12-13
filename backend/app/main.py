@@ -10,7 +10,7 @@ from app.config import Settings
 from app.errors import register_error_handlers
 from app.security import SecurityHeadersMiddleware
 from app.services.catalog import load_catalog
-from app.services.limits import DailyCap, configure_rate_limit, limiter
+from app.services.limits import DailyCap, GenerationBreaker, configure_rate_limit, limiter
 from app.services.llm import create_llm_client
 
 
@@ -37,6 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.catalog = load_catalog(settings.catalog_path)  # fails fast on a bad file
     app.state.llm_client = create_llm_client(settings)
     app.state.daily_cap = DailyCap(settings.daily_generate_cap)
+    app.state.generation_breaker = GenerationBreaker(settings.generation_breaker_seconds)
     app.state.limiter = limiter
     configure_rate_limit(settings.rate_limit)
     register_error_handlers(app)

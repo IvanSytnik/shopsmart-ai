@@ -20,26 +20,38 @@ ErrorCode = Literal[
     "rate_limited",
     "daily_limit",
     "ai_unavailable",
+    "generation_unavailable",
     "ai_timeout",
     "generation_failed",
 ]
 
 
 class AppError(Exception):
-    def __init__(self, status_code: int, code: ErrorCode, detail: str) -> None:
+    def __init__(
+        self,
+        status_code: int,
+        code: ErrorCode,
+        detail: str,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(detail)
         self.status_code = status_code
         self.code = code
         self.detail = detail
+        self.headers = headers
 
 
-def error_response(status_code: int, code: ErrorCode, detail: str) -> JSONResponse:
-    return JSONResponse(status_code=status_code, content={"detail": detail, "code": code})
+def error_response(
+    status_code: int, code: ErrorCode, detail: str, headers: dict[str, str] | None = None
+) -> JSONResponse:
+    return JSONResponse(
+        status_code=status_code, content={"detail": detail, "code": code}, headers=headers
+    )
 
 
 async def app_error_handler(request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, AppError)
-    return error_response(exc.status_code, exc.code, exc.detail)
+    return error_response(exc.status_code, exc.code, exc.detail, exc.headers)
 
 
 async def validation_error_handler(request: Request, exc: Exception) -> JSONResponse:
