@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ShopForm,
   Results,
@@ -31,6 +31,8 @@ const AppContent: React.FC = () => {
   // survive switching tabs.
   const [compareMounted, setCompareMounted] = useState(false);
   const [sharedList, setSharedList] = useState<CompareList | null>(null);
+  // The last request sent, for "Try again" on an error.
+  const lastRequest = useRef<GenerateRequest | null>(null);
   const { t } = useLanguage();
 
   // A share link pasted into an open tab only changes the hash.
@@ -69,6 +71,7 @@ const AppContent: React.FC = () => {
   }, [shared]);
 
   const handleGenerate = async (input: GenerateRequest) => {
+    lastRequest.current = input;
     setLoading(true);
     setError(null);
     setIsMenuMode(input.mode === 'menu');
@@ -81,6 +84,15 @@ const AppContent: React.FC = () => {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleRetry = () => {
+    if (lastRequest.current) void handleGenerate(lastRequest.current);
+  };
+
+  const openCompareAfterError = () => {
+    setError(null);
+    changeMode('compare');
   };
 
   const handleReset = () => {
@@ -153,7 +165,12 @@ const AppContent: React.FC = () => {
         {shared.kind === 'none' && (
           <div hidden={comparing}>
             {error && (
-              <ErrorBanner code={error} onDismiss={() => setError(null)} onRetry={handleReset} />
+              <ErrorBanner
+                code={error}
+                onDismiss={() => setError(null)}
+                onRetry={handleRetry}
+                onOpenCompare={openCompareAfterError}
+              />
             )}
             {loading && <LoadingSpinner isMenu={isMenuMode} />}
             {!loading && response && <Results response={response} onReset={handleReset} />}

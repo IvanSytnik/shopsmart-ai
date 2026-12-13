@@ -3,20 +3,31 @@ import { useLanguage } from '../LanguageContext';
 import type { ErrorCode } from '../api';
 import { ERROR_MESSAGE_KEYS } from '../errorMessages';
 
-// Trying again can't help: the request itself has to change.
+// Sending the same request again can't help: the request has to change, or the service
+// is out for the day or paused until its operator acts.
 const NOT_RETRYABLE: ReadonlySet<ErrorCode> = new Set([
   'not_enough_products',
   'validation_error',
   'unknown_store',
+  'daily_limit',
+  'generation_unavailable',
 ]);
 
 interface ErrorBannerProps {
   code: ErrorCode;
   onDismiss: () => void;
+  /** Sends the failed request again. */
   onRetry: () => void;
+  /** Switches to price comparison, which works without the AI service. */
+  onOpenCompare?: () => void;
 }
 
-export const ErrorBanner: React.FC<ErrorBannerProps> = ({ code, onDismiss, onRetry }) => {
+export const ErrorBanner: React.FC<ErrorBannerProps> = ({
+  code,
+  onDismiss,
+  onRetry,
+  onOpenCompare,
+}) => {
   const { t } = useLanguage();
 
   return (
@@ -41,7 +52,15 @@ export const ErrorBanner: React.FC<ErrorBannerProps> = ({ code, onDismiss, onRet
                 onClick={onRetry}
                 className="text-sm text-red-600 dark:text-red-400 hover:text-red-800 underline"
               >
-                {t('refreshPage')}
+                {t('tryAgain')}
+              </button>
+            )}
+            {code === 'generation_unavailable' && onOpenCompare && (
+              <button
+                onClick={onOpenCompare}
+                className="text-sm text-red-600 dark:text-red-400 hover:text-red-800 underline"
+              >
+                {t('openCompare')}
               </button>
             )}
           </div>
