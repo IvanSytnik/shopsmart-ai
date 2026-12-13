@@ -43,6 +43,26 @@ def needs_operator(error: openai.APIError) -> bool:
     )
 
 
+def not_processed(error: openai.APIError) -> bool:
+    """True when OpenAI certainly did not process (or bill) the call, so its daily-cap slot
+    can be given back: the connection was never made, or OpenAI refused the request with
+    401, 403, 429 (rate limit or no credits) or a 5xx.
+
+    Timeouts are not among them: OpenAI may have finished, and billed, a call the client
+    stopped waiting for, and the daily cap is the bound on that cost.
+    """
+    if isinstance(error, openai.APITimeoutError):
+        return False
+    if isinstance(error, openai.APIConnectionError):
+        # The SDK wraps the transport's error: httpx2 by default, httpx for a legacy
+        # client. Both call a failure to connect (nothing sent yet) ConnectError; a
+        # connection lost later may have delivered the request.
+        return type(error.__cause__).__name__ == "ConnectError"
+    if isinstance(error, openai.APIStatusError):
+        return error.status_code in (401, 403, 429) or error.status_code >= 500
+    return False
+
+
 def generation_unavailable(breaker: GenerationBreaker) -> AppError:
     retry_after = breaker.retry_after()
     return AppError(
@@ -97,21 +117,18 @@ async def generate(
     try:
         result = await create_plan(client, settings, catalog, user_input, candidates)
         return to_response(result, user_input, catalog, settings)
-    # A call that failed upstream gives its daily-cap slot back, so an OpenAI outage never
-    # uses up the day's budget. An unusable reply (LLMOutputError) was a real, paid call.
+    # Timeouts keep their daily-cap slot: OpenAI may have processed and billed the call.
     except openai.APITimeoutError:
-        daily_cap.release()
         logger.exception("OpenAI request timed out")
         raise AppError(504, "ai_timeout", "AI service timed out") from None
-    except TimeoutError as e:
-        # Also raised, with an LLMOutputError cause, when a reply was unusable and too
-        # little time was left to repair it: that call did get a reply.
-        if not isinstance(e.__cause__, LLMOutputError):
-            daily_cap.release()
+    except TimeoutError:
         logger.exception("Request deadline of %ss exceeded", settings.request_deadline_s)
         raise AppError(504, "ai_timeout", "AI service timed out") from None
     except openai.APIError as e:
-        daily_cap.release()
+        # A call OpenAI certainly didn't process gives its slot back, so an outage or an
+        # empty credit balance never uses up the day's budget.
+        if not_processed(e):
+            daily_cap.release()
         if needs_operator(e):
             breaker.trip()
             # ERROR with its own text, for a log-based alert: nothing fixes this but the

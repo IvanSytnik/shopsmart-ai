@@ -11,7 +11,7 @@ All notable changes to this project are documented here. The format is based on 
 - Frontend: a clear "Plan generation is temporarily unavailable. Price comparison still works." message (en, uk, de) with a button that opens the compare tab.
 
 ### Changed
-- A `POST /generate` call that fails upstream (OpenAI error, timeout, request deadline passed during a call) gives its daily-cap slot back, so an outage no longer uses up `DAILY_GENERATE_CAP`. Unusable replies still count: OpenAI answered and was paid.
+- A `POST /generate` call that OpenAI certainly didn't process gives its daily-cap slot back, so an outage or an empty credit balance no longer uses up `DAILY_GENERATE_CAP`: a failure to connect, or a 401, 403, 429 or 5xx reply. Timeouts (SDK or request deadline), a connection lost after sending, other 4xx replies and unusable replies keep their slot: OpenAI may have processed and billed them, and the cap is the bound on that cost.
 
 ### Fixed
 - The error banner's "Refresh Page" button only hid the error. It is now **Try again** and sends the failed request again. It is not offered for `daily_limit` or `generation_unavailable`, where the same request can't succeed.

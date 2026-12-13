@@ -63,7 +63,7 @@ Errors are JSON `{"detail": "<generic text>", "code": "<machine code>"}`; client
 | `504` | `ai_timeout` | `AI service timed out` | OpenAI request timed out, or `REQUEST_DEADLINE_S` passed (the repair retry is skipped when less than `REPAIR_MIN_REMAINING_S` is left; an over-budget plan is then trimmed instead) |
 | `500` | `generation_failed` | `Failed to generate plan` | anything else |
 
-The `422 unknown_store` / `not_enough_products` checks run before the daily cap, so they don't use it up. A call that fails upstream (OpenAI error, timeout, deadline passed during a call) gives its daily-cap slot back; an unusable reply keeps it.
+The `422 unknown_store` / `not_enough_products` checks run before the daily cap, so they don't use it up. A call OpenAI certainly didn't process (failure to connect, or a 401, 403, 429 or 5xx reply) gives its daily-cap slot back. Timeouts, a connection lost after sending, other 4xx replies and unusable replies keep it: OpenAI may have processed and billed them.
 
 ## Response
 

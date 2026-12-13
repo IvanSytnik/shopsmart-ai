@@ -8,6 +8,7 @@ from collections.abc import Callable
 from datetime import date
 
 import httpx
+import httpx2
 import pytest
 from fastapi.testclient import TestClient
 
@@ -224,18 +225,25 @@ def test_breaker_unit() -> None:
 
 
 # --- Daily-cap slots after failed upstream calls -------------------------------------
+# A slot is given back only when OpenAI certainly didn't process (or bill) the call.
 
 
 @pytest.mark.parametrize(
     "fail",
     [
-        pytest.param(lambda f: f.queue_status(500, "upstream exploded"), id="server-error"),
-        pytest.param(lambda f: f.queue_status(429, **NO_CREDITS), id="no-credits"),
         pytest.param(lambda f: f.queue_exception(httpx.ConnectError("refused")), id="connect"),
-        pytest.param(lambda f: f.queue_exception(httpx.ReadTimeout("slow")), id="sdk-timeout"),
+        pytest.param(
+            lambda f: f.queue_exception(httpx2.ConnectError("refused")), id="connect-httpx2"
+        ),
+        pytest.param(lambda f: f.queue_status(401, "bad key"), id="401"),
+        pytest.param(lambda f: f.queue_status(403, "forbidden"), id="403"),
+        pytest.param(lambda f: f.queue_status(429, "slow down", type="requests"), id="429"),
+        pytest.param(lambda f: f.queue_status(429, **NO_CREDITS), id="no-credits"),
+        pytest.param(lambda f: f.queue_status(500, "upstream exploded"), id="500"),
+        pytest.param(lambda f: f.queue_status(503, "overloaded"), id="503"),
     ],
 )
-def test_failed_upstream_calls_give_their_daily_cap_slot_back(
+def test_calls_openai_did_not_process_give_their_slot_back(
     make_client: Callable[..., TestClient],
     fake_llm: FakeOpenAI,
     fail: Callable[[FakeOpenAI], None],
@@ -244,11 +252,33 @@ def test_failed_upstream_calls_give_their_daily_cap_slot_back(
     fail(fake_llm)
     fake_llm.queue_plan(make_plan())
 
-    assert client.post("/generate", json=BODY).status_code in (503, 504)
+    assert client.post("/generate", json=BODY).status_code == 503
     assert client.post("/generate", json=BODY).status_code == 200
 
 
-def test_request_deadline_gives_the_slot_back(
+@pytest.mark.parametrize(
+    "fail",
+    [
+        # OpenAI may have finished, and billed, a call the client stopped waiting for.
+        pytest.param(lambda f: f.queue_exception(httpx.ReadTimeout("slow")), id="sdk-timeout"),
+        # The request may have been delivered before the connection broke.
+        pytest.param(lambda f: f.queue_exception(httpx.ReadError("reset")), id="read-error"),
+        pytest.param(lambda f: f.queue_status(400, "bad request"), id="400"),
+    ],
+)
+def test_calls_openai_may_have_processed_keep_their_slot(
+    make_client: Callable[..., TestClient],
+    fake_llm: FakeOpenAI,
+    fail: Callable[[FakeOpenAI], None],
+) -> None:
+    client = make_client(daily_generate_cap=1)
+    fail(fake_llm)
+
+    assert client.post("/generate", json=BODY).status_code in (502, 503, 504)
+    assert client.post("/generate", json=BODY).json()["code"] == "daily_limit"
+
+
+def test_request_deadline_keeps_the_slot(
     make_client: Callable[..., TestClient], fake_llm: FakeOpenAI
 ) -> None:
     client = make_client(daily_generate_cap=1, request_deadline_s=0.2)
@@ -256,8 +286,7 @@ def test_request_deadline_gives_the_slot_back(
     fake_llm.queue_plan(make_plan())  # not consumed: the call is cancelled while waiting
 
     assert client.post("/generate", json=BODY).status_code == 504
-    fake_llm.delay_s = 0
-    assert client.post("/generate", json=BODY).status_code == 200
+    assert client.post("/generate", json=BODY).json()["code"] == "daily_limit"
 
 
 def test_unusable_replies_keep_their_slot(
@@ -269,18 +298,6 @@ def test_unusable_replies_keep_their_slot(
     fake_llm.queue_raw("Still not JSON.")
 
     assert client.post("/generate", json=BODY).status_code == 502
-    assert client.post("/generate", json=BODY).json()["code"] == "daily_limit"
-
-
-def test_skipped_repair_keeps_its_slot(
-    make_client: Callable[..., TestClient], fake_llm: FakeOpenAI
-) -> None:
-    # The first reply came back unusable, too late to repair: that call got its reply.
-    client = make_client(daily_generate_cap=1, request_deadline_s=1.0, repair_min_remaining_s=0.9)
-    fake_llm.delay_s = 0.2
-    fake_llm.queue_raw("Sure! Milk, bread, eggs.")
-
-    assert client.post("/generate", json=BODY).status_code == 504
     assert client.post("/generate", json=BODY).json()["code"] == "daily_limit"
 
 
